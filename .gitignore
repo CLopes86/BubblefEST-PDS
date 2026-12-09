@@ -1,0 +1,7 @@
+# ficheiros compilados (gerados automaticamente)
+bin/
+*.class
+
+# configurações locais do Eclipse
+.settings/
+.metadata/

@@ -1,0 +1,18 @@
+12,12
+ ,C5,C5, ,C5,C5, , , ,C5,C5, 
+ , , , , , , , , , , , 
+ , , ,A,C2, , , ,A,C3,C4, 
+ ,R,R,R,R,R, ,R,R,R,R, 
+C4,C4,C4,C4, ,C3,C3, , ,C5,C5,C5
+C4, , ,C4,C3, ,C3, ,C5, , ,C5
+C4, , ,C4, ,C3, ,C3, ,C5, , 
+C4,C4,C4, ,C3, , ,C3, ,C5,C5, 
+C4, , , , ,C3, , ,C3, , ,C5
+C4, , , ,C3, , ,C3, , , ,C5
+C4, , , , ,C3, ,C3, ,C5, ,C5
+C4, , , ,C3,C3,C3, , ,C5,C5, 
+COR,5
+JOGADAS,20
+Rebenta com as vermelhas em 20 jogadas.
+bombas,1
+misseis,0

@@ -1,0 +1,21 @@
+12,15
+C3,C3,C3,C3,C3,R,R,C4,C4,C4,C4,C4
+C2,C2,C2,C2,C2,R,C5,C5,C5,C5,C5,C5
+C6,C6,C6,C6,C6,C6,C6,C6,C6,C6,C6,C6
+ , , , , , , , , , , , , 
+ , , , , , , , , , , , , 
+ , ,A, , , , , , , ,A, , 
+C1,C1,C1,C6, , , , , ,C3,C3,C3
+C6,C6,C6,C6,C6, , ,C2,C2,C2,C2,C2
+C3,C3,C3,C3,C3,C3, , ,C3,C3,C3,C3
+ , , , , , , , , , , , , 
+ , , , , , , , , , , , , 
+C1,C1, , , , , , , , ,C6,C6
+C1,A,R,R,R,R,R,R,R,A,C6,C6
+C1,R,R,R,R,R,R,R,R,R,C6,C6
+C1,C1,C1, , , , , , ,C6,C6,C6
+TODAS
+TEMPO,90
+Desaparafusa tudo em 1m30s...
+bombas,1
+misseis,1

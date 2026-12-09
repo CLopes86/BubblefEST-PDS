@@ -1,0 +1,15 @@
+12,9
+C4,C4,C4,C4,C3,C3,C3,C3,C3,C5,C5,C5
+C4,C4,C2,C3,C3,C3,C6,C6, , , ,R
+C4,C2,C2,C2,C5, ,C6,C6, , , ,C5
+C4,R,C2,C5,C5, , ,C5,C6,C6,C6,R
+C1,C1,C1,C1,C5,C5,C5,R, ,C6,R,C3
+R,R, ,R, , ,R, , ,R,C6,C4
+R,R, ,C2,C2,R, , ,C4,C4,C4,  
+ ,C2,C2,C2,C2, , , , ,R, ,R, 
+C5,C5,C5,C5,C2,C2, , ,C3,C3, , 
+TODAS
+JOGADAS,30
+Tens 30 jogadas para limpar este nível!
+bombas,1
+misseis,0
