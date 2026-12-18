@@ -12,7 +12,7 @@ import mundo.Mundo;
  *
  * É uma FOLHA do padrão Composite.
  */
-public class VitoriaBolha implements Objetivo{
+public class ObjetivoBolhaEliminada implements Objetivo{
 	
 	 // ATRIBUTO: a posição da bolha alvo na grelha.
     // Atenção: x = coluna, y = linha.
@@ -23,7 +23,7 @@ public class VitoriaBolha implements Objetivo{
      *
      * @param posicao a posição (coluna, linha) da bolha a rebentar
      */
-	public VitoriaBolha(Point posicao) {
+	public ObjetivoBolhaEliminada(Point posicao) {
 		this.posicao = posicao;
 	}
 	

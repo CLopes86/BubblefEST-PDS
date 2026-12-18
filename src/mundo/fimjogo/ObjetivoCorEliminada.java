@@ -10,7 +10,7 @@ import mundo.Mundo;
  *
  * É uma FOLHA do padrão Composite.
  */
-public class VitoriaCor implements Objetivo {
+public class ObjetivoCorEliminada implements Objetivo {
 	 // ATRIBUTO: a cor que o jogador tem de eliminar.
 	private Cor cor;
 	
@@ -19,7 +19,7 @@ public class VitoriaCor implements Objetivo {
      *
      * @param cor a cor que tem de deixar de existir na grelha
      */
-	public VitoriaCor(Cor cor) {
+	public ObjetivoCorEliminada(Cor cor) {
 		this.cor = cor;
 	}
 
