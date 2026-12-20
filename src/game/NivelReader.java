@@ -77,68 +77,98 @@ public class NivelReader {
 		}
 	}
 
-	/**
-	 * Lê a parte de acabar o jogo
-	 * 
-	 * @param in ficheiro de onde ler as infos
-	 * @return o modo de acabar o jogo
-	 * @throws IOException se alguma coisa coore mal na leitura
-	 */
+	 /**
+     * Lê os objetivos de fim de jogo (vitória e derrota).
+     * Cada linha pode ter VÁRIOS objetivos separados por ";",
+     * ex.: "JOGADAS,15;TEMPO,60".
+     *
+     * Usa o padrão Composite:
+     * - todos os objetivos de vitória vão para um ObjetivoTodos (têm de ser TODOS cumpridos);
+     * - todos os objetivos de derrota vão para um ObjetivoAlgum (basta UM para perder).
+     *
+     * @param in ficheiro de onde ler as infos
+     * @return o fim de jogo com os objetivos do nível
+     * @throws IOException se alguma coisa correr mal na leitura
+     */
 	private FimJogo lerFimJogo(BufferedReader in) throws IOException {
-		// ler objetivos de vitória
-		String objetivos[] = in.readLine().split(";");
-		// TODO neste momento apenas se processa o primeiro objetivo de vitória, é
-		// preciso processar os restantes
-		String info[] = objetivos[0].split(",");
-		ObjetivoVitoria vitoria = null;
-		Object campoVitoria = null;
-		switch (info[0]) {
-			case "TODAS":
-				vitoria = ObjetivoVitoria.TODAS;
-				break;
-			case "COR":
-				vitoria = ObjetivoVitoria.COR;
-				campoVitoria = Cor.values()[Integer.parseInt(info[1]) - 1];
-				break;
-			case "SOCOR":
-				vitoria = ObjetivoVitoria.SOCOR;
-				campoVitoria = Cor.values()[Integer.parseInt(info[1]) - 1];
-				break;
-			case "BOLHA":
-				vitoria = ObjetivoVitoria.BOLHA;
-				int coluna = Integer.parseInt(info[1]);
-				int linha = Integer.parseInt(info[2]);
-				fabrica.marcarBolhaComoAlvo(linha, coluna);
-				campoVitoria = new Point(coluna, linha);
-				break;
+		String[] objetivosVitoria = in.readLine().split(";");
+		
+		ObjetivoTodos vitoria = new ObjetivoTodos();
+		
+		for (String objetivo : objetivosVitoria) {
+			String[] info = objetivo.split(",");
+			vitoria.add(lerObjetivoVitoria(info));
 		}
-
-		// ler objetivos de derrota
-		objetivos = in.readLine().split(";");
-		// TODO neste momento apenas se processa o primeiro objetivo de derrota, é
-		// preciso processar os restantes
-		info = objetivos[0].split(",");
-		ObjetivoDerrota derrota = null;
-		Object campoDerrota = null;
-		switch (info[0]) {
-			case "JOGADAS":
-				derrota = ObjetivoDerrota.JOGADAS;
-				campoDerrota = Integer.parseInt(info[1]);
-				break;
-			case "TEMPO":
-				derrota = ObjetivoDerrota.TEMPO;
-				campoDerrota = Integer.parseInt(info[1]) * 1000;
-				break;
-			case "SOCOR":
-				derrota = ObjetivoDerrota.SOCOR;
-				campoDerrota = Cor.values()[Integer.parseInt(info[1]) - 1];
-				break;
-			case "LIVRE":
-				derrota = ObjetivoDerrota.LIVRE;
+		
+		String[] objetivosDerrota = in.readLine().split(";");
+		ObjetivoAlgum derrota = new ObjetivoAlgum();
+		for (String objetivo : objetivosDerrota) {
+			String[] info = objetivo.split(",");
+			derrota.add(lerObjetivoDerrota(info));
 		}
-
-		return new FimJogo(vitoria, campoVitoria, derrota, campoDerrota);
+		
+		return new FimJogo(vitoria, derrota);
+		
 	}
+	
+	/**
+     * Cria UM objetivo de vitória a partir da sua informação no ficheiro.
+     * Ex.: "COR,5" chega aqui como ["COR", "5"].
+     *
+     * @param info o objetivo já partido pelas vírgulas
+     * @return o objetivo de vitória correspondente
+     */
+	private Objetivo lerObjetivoVitoria(String[] info) {
+		return switch (info[0].trim()) {
+		
+		case "TODAS" -> new VitoriaTodas();
+		case "COR" -> new ObjetivoCorEliminada(lerCor(info[1]));
+		case "SOCOR" -> new VitoriaSoCor(lerCor(info[2]));
+		case "BOLHA" -> {
+			Point p = lerPosicao(info);
+			fabrica.marcarBolhaComoAlvo(p.y, p.x);
+			yield new ObjetivoBolhaEliminada(p);
+		}
+		
+		case "DEIXABOLHA" -> new VitoriaDeixaBolha(lerPosicao(info));
+		
+		default -> throw new IllegalArgumentException(
+				"Objetivo de vitoria desconhecida:" + info[0]);
+		};
+	}
+	
+	/**
+     * Cria UM objetivo de derrota a partir da sua informação no ficheiro.
+     * Ex.: "JOGADAS,15" chega aqui como ["JOGADAS", "15"].
+     *
+     * @param info o objetivo já partido pelas vírgulas
+     * @return o objetivo de derrota correspondente
+     */
+	private Objetivo lerObjetivoDerrota(String[] info) {
+        return switch (info[0].trim()) {
+
+            // Sem limites: nunca perde
+            case "LIVRE" -> new DerrotaLivre();
+
+            // Limite de jogadas: info[1] é o número máximo
+            case "JOGADAS" -> new DerrotaJogadas(Integer.parseInt(info[1].trim()));
+
+            // Limite de tempo: info[1] são os SEGUNDOS.
+            // ATENÇÃO: não multiplicar por 1000 aqui! A DerrotaTempo já converte.
+            case "TEMPO" -> new DerrotaTempo(Integer.parseInt(info[1].trim()));
+
+            // Perde se a cor desaparecer: REUTILIZA a mesma classe do "COR" da vitória
+            case "SOCOR" -> new ObjetivoCorEliminada(lerCor(info[1]));
+
+            // Perde se a bolha protegida desaparecer (NOVO):
+            // REUTILIZA a mesma classe do "BOLHA" da vitória
+            case "DEIXABOLHA" -> new ObjetivoBolhaEliminada(lerPosicao(info));
+
+            // Qualquer outra palavra é um erro no ficheiro do nível
+            default -> throw new IllegalArgumentException(
+                    "Objetivo de derrota desconhecido: " + info[0]);
+        };
+    }
 
 	private Bolha lerBolha(String infoBola) {
 		char tipo = infoBola.charAt(0); // só o tipo da bola
@@ -194,4 +224,62 @@ public class NivelReader {
 	private Bolha lerBolhaTriplo(String info) {
 		return fabrica.criarBolhaTriploProjetil(lerBolha(info));
 	}
+	
+	/**
+     * Converte o número de uma cor do ficheiro .nvl (de 1 a 6) numa Cor.
+     *
+     * @param texto o número da cor em texto (ex.: "5")
+     * @return a Cor correspondente (ex.: Cor.VERMELHO)
+     */
+	private Cor lerCor(String texto) {
+		int indice = Integer.parseInt(texto.trim()) - 1;
+		return Cor.values()[indice];
+	}
+	
+	 /**
+     * Lê uma posição da grelha a partir da informação de um objetivo.
+     * Ex.: para "BOLHA,11,1" o info é ["BOLHA", "11", "1"].
+     *
+     * @param info o objetivo já partido pelas vírgulas
+     * @return a posição como Point (x = coluna, y = linha)
+     */
+	private Point lerPosicao(String[] info) {
+		int coluna = Integer.parseInt(info[1].trim());
+		int linha = Integer.parseInt(info[2].trim());
+		return new Point(coluna, linha);
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 }

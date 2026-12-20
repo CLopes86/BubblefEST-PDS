@@ -1,19 +1,14 @@
 package mundo.fimjogo;
 
-import java.util.List;
-import java.awt.Point;
 
-import bolha.Cor;
 import mundo.Mundo;
 
 /**
  * Classe responsável por determinar se o nível acabou com vitória ou derrota
  */
 public class FimJogo {
-	private ObjetivoVitoria vitoria;
-	private Object campoVitoria;
-	private ObjetivoDerrota derrota;
-	private Object campoDerrota;
+	private Objetivo vitoria;
+	private Objetivo derrota;
 
 	/**
 	 * Cria o fim de jogo
@@ -25,12 +20,10 @@ public class FimJogo {
 	 * @param campoDerrota o campo para o critério de derrota (pode ser o número de
 	 *                     jogadas, tempo limite, etc)
 	 */
-	public FimJogo(ObjetivoVitoria vitoria, Object campoVitoria,
-			ObjetivoDerrota derrota, Object campoDerrota) {
+	public FimJogo(Objetivo vitoria, Objetivo derrota) {
 		this.vitoria = vitoria;
-		this.campoVitoria = campoVitoria;
 		this.derrota = derrota;
-		this.campoDerrota = campoDerrota;
+		
 	}
 
 	/**
@@ -54,22 +47,7 @@ public class FimJogo {
 	 * @return true se atingiu o critério de vitória
 	 */
 	private boolean ganhou(Mundo m) {
-		switch (vitoria) {
-			case BOLHA:
-				Point posBola = (Point) campoVitoria;
-				return m.getGrelha().getBolha(posBola) == null;
-			case COR:
-				Cor corAlvo = (Cor) campoVitoria;
-				return !m.getGrelha().coresPresentes().contains(corAlvo);
-			case SOCOR:
-				Cor cor = (Cor) campoVitoria;
-				List<Cor> cores = m.getGrelha().coresPresentes();
-				return cores.size() == 1 && cores.contains(cor);
-			case TODAS:
-				return m.estaVazio();
-			default:
-				return false;
-		}
+		return vitoria.atingido(m);
 	}
 
 	/**
@@ -79,20 +57,6 @@ public class FimJogo {
 	 * @return true se atingiu o critério de derrota
 	 */
 	private boolean perdeu(Mundo m) {
-		switch (derrota) {
-			case JOGADAS:
-				int maxJogadas = (int) campoDerrota;
-				return m.numJogadasFeitas() > maxJogadas;
-			case LIVRE:
-				return false;
-			case SOCOR:
-				Cor cor = (Cor) campoDerrota;
-				return !m.getGrelha().coresPresentes().contains(cor);
-			case TEMPO:
-				int tempo = (int) campoDerrota;
-				return m.tempoJogo() > tempo;
-			default:
-				return false;
-		}
+		return derrota.atingido(m);
 	}
 }
