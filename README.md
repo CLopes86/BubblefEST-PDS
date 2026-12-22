@@ -108,7 +108,7 @@ Cada nível pode **combinar vários objetivos**:
 | `COR` rebentar uma cor | ✅ |
 | `SOCOR` deixar só uma cor | ✅ |
 | `BOLHA` rebentar uma bolha específica | ✅ |
-| `DEIXABOLHA` rebentar todas menos uma | ⏳ |
+| `DEIXABOLHA` rebentar todas menos uma | ✅ |
 
 </td><td valign="top">
 
@@ -118,12 +118,12 @@ Cada nível pode **combinar vários objetivos**:
 | `JOGADAS` limite de jogadas | ✅ |
 | `TEMPO` limite de tempo | ✅ |
 | `SOCOR` ficar sem a cor | ✅ |
-| `DEIXABOLHA` rebentar a bolha proibida | ⏳ |
+| `DEIXABOLHA` rebentar a bolha proibida | ✅ |
 
 </td></tr>
 </table>
 
-> ⏳ **Combinar vários objetivos no mesmo nível:** por implementar.
+> ✅ **Combinar vários objetivos no mesmo nível:** implementado com o padrão Composite.
 
 ---
 
@@ -133,9 +133,9 @@ Patterns previstos para a refatoração. Este quadro vai sendo atualizado ao lon
 
 | Pattern | Onde | Problema que resolve | Estado |
 |:---|:---|:---|:---:|
-| **Composite** | Objetivos de fim de jogo | Combinar vários objetivos e tratá-los como um só | ⏳ |
+| **Composite** | Objetivos de fim de jogo (`mundo.fimjogo`) | Combinar vários objetivos e tratá-los como um só | ✅ |
 | **Decorator** | Bolhas Fechada, Bomba e 3 Projéteis | Acrescentar comportamento a *qualquer* bolha sem criar uma subclasse para cada combinação | ⏳ |
-| **Template Method** | Projéteis | Eliminar o código duplicado entre projéteis | ⏳ |
+| **Template Method** | Projéteis com ricochete (`ProjetilRicochete`) | Eliminar o código duplicado entre a bolha e a bomba | ✅ |
 | **Observer** | Bolha 3 Projéteis → lançador | Avisar o lançador sem criar dependências diretas | ⏳ |
 
 ---
@@ -202,9 +202,9 @@ misseis,0
 ## 🗺️ Roadmap
 
 - [x] Configurar o repositório Git
-- [ ] Fim de jogo com objetivos combinados (**Composite**)
-- [ ] Objetivo `DEIXABOLHA` (vitória e derrota)
-- [ ] Refatorar os projéteis (**Template Method**)
+- [x] Fim de jogo com objetivos combinados (**Composite**)
+- [x] Objetivo `DEIXABOLHA` (vitória e derrota)
+- [x] Refatorar os projéteis (**Template Method**)
 - [ ] Projétil livre
 - [ ] Bolha Sorteio
 - [ ] Bolhas Fechada e Bomba (**Decorator**)
