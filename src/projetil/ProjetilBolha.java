@@ -1,155 +1,109 @@
 package projetil;
 
-import java.awt.Graphics2D;
-import java.awt.Point;
-import java.awt.geom.Point2D;
+import java.awt.Color;          // para devolver a cor da mira
+import java.awt.Graphics2D;     // onde se desenha
+import java.awt.Point;          // célula da grelha onde a bolha fica
+import java.awt.geom.Point2D;   // posição em pixéis
 import java.util.List;
 import java.util.Set;
 
 import bolha.Bolha;
 import mundo.Grelha;
 import mundo.Mundo;
-import prof.jogos2D.util.Vector2D;
 
 /**
- * Projétil que quando chega ao destino coloca uma bolha na grelha.
+ * Projétil que, quando bate, coloca uma bolha na grelha e rebenta
+ * o grupo dessa cor se tiver 3 ou mais bolhas.
+ *
+ * É uma CLASSE CONCRETA do padrão Template Method:
+ * o movimento, o ricochete e a mira vêm da mãe (ProjetilRicochete);
+ * aqui só se escreve o que é próprio desta bolha.
  */
-public class ProjetilBolha implements Projetil {
+public class ProjetilBolha extends ProjetilRicochete {   // "é filha de" ProjetilRicochete
 
-	private Bolha bolha;
-	private Point2D.Float posicao;
-	private Mundo mundo;
-	private Vector2D direcao;
-	private double velocidade;
-	private boolean ativa = true;
-	private float imprimirAt = 2f;
-	private int raio;
+    // O único atributo próprio: a bolha que vai ficar na grelha
+    private Bolha bolha;
 
-	/**
-	 * Cria um projétil bolha
-	 * 
-	 * @param b          a bolha a colocar na grelha no impacto
-	 * @param posicao    a posição inicial do disparo
-	 * @param velocidade a velocidade do projétil
-	 * @param m          o mundo onde o projétil se moverá
-	 */
-	public ProjetilBolha(Bolha b, Point2D.Float posicao, double velocidade, Mundo m) {
-		bolha = b;
-		this.posicao = posicao;
-		this.mundo = m;
-		this.velocidade = velocidade;
-		raio = (int) (mundo.getGrelha().getRaio() * 0.5f);
-	}
+    /**
+     * Cria um projétil bolha.
+     *
+     * @param b          a bolha a colocar na grelha no impacto
+     * @param posicao    a posição inicial do disparo
+     * @param velocidade a velocidade do projétil
+     * @param m          o mundo onde o projétil se moverá
+     */
+    public ProjetilBolha(Bolha b, Point2D.Float posicao, double velocidade, Mundo m) {
+        // 1.ª linha OBRIGATÓRIA: a mãe prepara os atributos comuns
+        super(posicao, velocidade, m);
+        bolha = b;   // depois, a filha guarda o que é só seu
+    }
 
-	@Override
-	public boolean mover() {
-		if (direcao == null)
-			throw new IllegalStateException("Não tem direçao atribuida, já foi disparado?");
-		Grelha grelha = mundo.getGrelha();
-		int passos = 4; // sub-passos para não atravessar bolhas
-		for (int i = 0; i < passos; i++) {
-			posicao.x += velocidade * direcao.x / passos;
-			posicao.y += velocidade * direcao.y / passos;
-			if (posicao.x < raio) {
-				posicao.x = raio;
-				direcao.x = -direcao.x;
-			} else if (posicao.x > grelha.largura() - raio) {
-				posicao.x = grelha.largura() - raio;
-				direcao.x = -direcao.x;
-			}
-			if (posicao.y <= raio || grelha.colide(posicao.x, posicao.y)) {
-				ativarEm(posicao);
-				return false;
-			}
-		}
-		return true;
-	}
+    // ===== OPERAÇÕES PRIMITIVAS (os "espaços em branco" da mãe) =====
 
-	@Override
-	public void desenhar(Graphics2D g) {
-		bolha.desenhar(g, posicao.x, posicao.y);
-	}
+    /**
+     * O que acontece quando o projétil bate: a bolha fica presa na grelha,
+     * rebenta o grupo da mesma cor (se forem 3 ou mais) e avisa as vizinhas.
+     * (O controlo do "ativa" está agora no mover() da mãe.)
+     *
+     * @param pos onde foi a colisão
+     */
+    @Override
+    protected void ativarEm(Point2D.Float pos) {
+        Mundo mundo = getMundo();          // pede o mundo à mãe (getter protected)
+        Grelha grelha = mundo.getGrelha();
 
-	@Override
-	public void desenhar(Graphics2D g, float x, float y) {
-		bolha.desenhar(g, x, y);
-	}
+        // procura a célula livre mais perto do impacto e coloca lá a bolha
+        Point p = grelha.celulaLivre(pos.x, pos.y);
+        mundo.addBolha(p.y, p.x, bolha);   // addBolha recebe (linha, coluna)
 
-	@Override
-	public void desenharMira(Graphics2D g, Point p, Vector2D dir) {
-		if (bolha == null)
-			return;
-		Grelha grelha = mundo.getGrelha();
+        // bolhas à volta da nova bolha
+        List<Bolha> impactadas = grelha.bolhasVizinhas(p);
 
-		double x = p.x, y = p.y, vx = dir.x * 6, vy = dir.y * 6;
-		g.setColor(bolha.getCor().getColor());
+        // grupo de bolhas ligadas que têm a cor da nossa bolha.
+        // "b -> b.temCor(...)" é uma LAMBDA (aulas 05/06): o critério de pesquisa
+        Set<Bolha> alvos = grelha.bolhasAgrupadas(p, b -> b.temCor(bolha.getCor()));
 
-		boolean last = false;
-		for (int i = 0; i < 500; i++) {
-			x += vx;
-			y += vy;
-			if (x < raio) {
-				x = raio;
-				vx = -vx;
-			} else if (x > grelha.largura() - raio) {
-				x = grelha.largura() - raio;
-				vx = -vx;
-			}
-			if (!last && (y <= raio || grelha.colide(x, y))) {
-				last = true;
-				i = 500 - 3;
-			}
-			// só desenhar de algum em algum espaço, espaço esse que vai variando
-			// para dar um efeito de movimento
-			if (i % 3 == Math.round(imprimirAt))
-				g.fillOval((int) x - 2, (int) y - 2, 5, 5);
-		}
-		imprimirAt += 0.16;
-		if (imprimirAt > 2)
-			imprimirAt = 0;
-	}
+        // as do grupo vão rebentar, por isso não contam como "só impactadas"
+        impactadas.removeAll(alvos);
 
-	@Override
-	public void disparar(Point2D.Float pos, Vector2D dir) {
-		posicao = pos;
-		direcao = dir.clone();
-		direcao.normalizar();
-	}
+        // 3 ou mais da mesma cor → rebentam todas
+        if (alvos.size() >= 3)
+            alvos.forEach(b -> b.rebentar());
 
-	/**
-	 * Ativa o projétil, isto é, o projétil colidiu com alguma coisa e é preciso
-	 * ativá-lo. Como cada projétil se ativa de maneira diferente, podia-se usar
-	 * este método como uma versão minimalista da pattern Template Method entre este
-	 * e o projétil bomba (nao é para fazer isto)
-	 * 
-	 * @param pos onde foi a colisão
-	 */
-	protected void ativarEm(Point2D.Float pos) {
-		if (!ativa)
-			return;
+        // as restantes vizinhas levaram um impacto (algumas bolhas reagem a isso)
+        impactadas.forEach(b -> b.impactada(bolha));
+    }
 
-		// ver qual a célula livre mais perto deste local e colocar lá a bolha
-		Grelha grelha = mundo.getGrelha();
-		Point p = grelha.celulaLivre(pos.x, pos.y);
-		mundo.addBolha(p.y, p.x, bolha);
+    /**
+     * A cor da mira é a cor da bolha que vai ser disparada.
+     *
+     * @return a cor da bolha, ou null se não houver bolha (a mãe não desenha a mira)
+     */
+    @Override
+    protected Color getCorMira() {
+        // "condição ? A : B" → se a condição for verdade dá A, senão dá B
+        return bolha == null ? null : bolha.getCor().getColor();
+    }
 
-		List<Bolha> impactadas = grelha.bolhasVizinhas(p);
-		// ver quais as bolhas que foram agrupadas por esta bolha
-		Set<Bolha> alvos = grelha.bolhasAgrupadas(p, b -> b.temCor(bolha.getCor()));
-		impactadas.removeAll(alvos);
-		if (alvos.size() >= 3)
-			alvos.forEach(b -> b.rebentar());
+    // ===== MÉTODOS DO CONTRATO Projetil QUE A MÃE NÃO ESCREVEU =====
 
-		// ver quais as bolas que foram impactadas por este projétil e assim ativá-las,
-		// se estas forem ativáveis
-		impactadas.forEach(b -> b.impactada(bolha));
+    @Override
+    public void desenhar(Graphics2D g) {
+        // a posição está na mãe: pede-a com o getter
+        bolha.desenhar(g, getPosicao().x, getPosicao().y);
+    }
 
-		ativa = false;
-	}
+    @Override
+    public void desenhar(Graphics2D g, float x, float y) {
+        bolha.desenhar(g, x, y);
+    }
 
-	@Override
-	public boolean eValido() {
-		return mundo.getGrelha().coresPresentes().contains(bolha.getCor());
-	}
-
+    /**
+     * O projétil só é válido se a sua cor ainda existir na grelha
+     * (não faz sentido disparar uma cor que já desapareceu).
+     */
+    @Override
+    public boolean eValido() {
+        return getMundo().getGrelha().coresPresentes().contains(bolha.getCor());
+    }
 }
