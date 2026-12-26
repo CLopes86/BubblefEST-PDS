@@ -6,6 +6,8 @@ import java.awt.Point;
 import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map; // a "tabela" chave → valor
+import java.util.HashMap; // a implementação de Map que vamos usar
 import java.util.Objects;
 
 import bolha.Bolha;
@@ -40,8 +42,7 @@ public class Mundo {
 	private int numJogadas = 0;
 	private long inicioJogo;
 	private String msgInicio;
-	private int bombas;
-	private int misseis;
+	private Map<String, Integer> especiais = new HashMap<>();
 
 	/**
 	 * Cria o mundo, indicando a largura e altura dos produtos
@@ -256,56 +257,43 @@ public class Mundo {
 	}
 
 	/**
-	 * define o número de mísseis disponível neste mundo
-	 * 
-	 * @param numero o número de misseis
+	 * Define quantos projéteis especiais de um dado tipo há neste nível. Substitui
+	 * o setNumeroMisseis() e o setNumeroBombas().
+	 *
+	 * @param tipo   o tipo de projétil (ex.: "bombas", "misseis", "eliminadores")
+	 * @param numero quantos há
 	 */
-	public void setNumeroMisseis(int numero) {
-		misseis = numero;
+	public void setNumeroEspeciais(String tipo, int numero) {
+		especiais.put(tipo, numero);
 	}
 
 	/**
-	 * define o número de bombas disponível neste mundo
-	 * 
-	 * @param numero o número de bombas
+	 * Indica quantos projéteis especiais de um tipo ainda há. Substitui o
+	 * numeroBombas() e o numeroMisseis().
+	 *
+	 * @param tipo o tipo de projétil
+	 * @return quantos há (0 se o nível não tiver nenhum desse tipo)
 	 */
-	public void setNumeroBombas(int numero) {
-		bombas = numero;
+	public int numeroEspeciais(String tipo) {
+		return especiais.getOrDefault(tipo, 0);
 	}
 
 	/**
-	 * ativar um míssil (se possível)
-	 * 
-	 * @return true, se o míssil foi ativado
+	 * Ativa um projétil especial (se ainda houver): gasta um e carrega-o no
+	 * lançador. Substitui o ativarMissil() e o ativarBomba(), que eram iguais.
+	 *
+	 * @param tipo o tipo de projétil a ativar (ex.: "bombas")
+	 * @return true se foi ativado, false se já não havia
 	 */
-	public boolean ativarMissil() {
-		if (misseis <= 0)
+	public boolean ativarEspecial(String tipo) {
+		int n = numeroEspeciais(tipo);
+		if (n <= 0)
 			return false;
-		misseis--;
-		lancador.setProjetil(fabrica.criaProjetilMissil(lancador.getPosicao()));
+		especiais.put(tipo, n - 1);
+
+		lancador.setProjetil(fabrica.criarProjetilEspecial(tipo, lancador.getPosicao()));
 		return true;
+
 	}
 
-	/**
-	 * ativar uma bomba (se possível)
-	 * 
-	 * @return true, se a bomba foi ativada
-	 */
-	public boolean ativarBomba() {
-		if (bombas <= 0)
-			return false;
-		bombas--;
-		lancador.setProjetil(fabrica.criaProjetilBomba(lancador.getPosicao()));
-		return true;
-	}
-
-	/** retorna o número de bombas disponíveis */
-	public int numeroBombas() {
-		return bombas;
-	}
-
-	/** retorna o número de misseis disponíveis */
-	public int numeroMisseis() {
-		return misseis;
-	}
 }

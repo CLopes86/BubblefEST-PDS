@@ -37,6 +37,7 @@ public class FabricaBolhasProjeteis {
 	private final BufferedImage alvo;
 	private final BufferedImage missil;
 	private final BufferedImage bombaAnim;
+	private final BufferedImage eliminador;
 	private Mundo mundo;
 
 	/**
@@ -60,6 +61,8 @@ public class FabricaBolhasProjeteis {
 		triplo = carregarDimensionar("data/art/triplo.png");
 		alvo = carregarDimensionar("data/art/alvo.png");
 		sorte = carregarDimensionar("data/art/sorte.png");
+		// imagem do eliminador, redimensionada ao tamanho de uma bolha
+		eliminador = carregarDimensionar("data/art/eliminador.png");
 	}
 
 	/**
@@ -221,6 +224,37 @@ public class FabricaBolhasProjeteis {
 	public Projetil criaProjetilBomba(Point pos) {
 		ComponenteAnimado anim = new ComponenteAnimado(bombaAnim, 3, 3);
 		return new ProjetilBomba(anim, new Point2D.Float(pos.x, pos.y), 15, mundo);
+	}
+	
+	/**
+	 * Cria um projétil eliminador de cor (o projétil livre).
+	 *
+	 * @param pos posição de onde é disparado (o lançador)
+	 * @return o projétil eliminador
+	 */
+	public Projetil criaProjetilEliminador(Point pos) {
+		// imagem simples (não animada), a mesma velocidade dos outros projéteis (15)
+		ComponenteSimples img = new ComponenteSimples(eliminador);
+		return new ProjetilEliminador(img, new Point2D.Float(pos.x, pos.y), 15, mundo);
+	}
+	
+	/**
+	 * Cria um projétil especial a partir do seu tipo.
+	 * O Mundo só sabe o nome do tipo (ex.: "bombas"); é a fábrica que
+	 * decide que objeto criar.
+	 * Para um projétil especial novo, basta acrescentar aqui uma linha.
+	 *
+	 * @param tipo o tipo de projétil (o mesmo nome usado no ficheiro .nvl)
+	 * @param pos  a posição do lançador
+	 * @return o projétil desse tipo
+	 */
+	public Projetil criarProjetilEspecial(String tipo, Point pos) {
+		return switch (tipo) {
+		case "misseis" -> criaProjetilMissil(pos);
+		case "bombas" -> criaProjetilBomba(pos);
+		case "eliminadores" -> criaProjetilEliminador(pos);  
+		default -> throw new IllegalArgumentException("Projétil especial desconhecido: " + tipo);
+		};
 	}
 
 	/**

@@ -57,15 +57,12 @@ public class NivelReader {
 			// ler a informação de misseis e bombas
 			String linha = in.readLine();
 			while (linha != null) {
-				String info[] = linha.split(",");
-				int numero = Integer.parseInt(info[1]);
-				switch (info[0]) {
-					case "misseis":
-						m.setNumeroMisseis(numero);
-						break;
-					case "bombas":
-						m.setNumeroBombas(numero);
-						break;
+				if (!linha.isBlank()) {
+					String info[] = linha.split(",");
+					String tipo = info[0].trim();
+					int numero = Integer.parseInt(info[1].trim());
+					m.setNumeroEspeciais(tipo, numero);
+				
 				}
 				linha = in.readLine();
 			}
@@ -123,7 +120,7 @@ public class NivelReader {
 		
 		case "TODAS" -> new VitoriaTodas();
 		case "COR" -> new ObjetivoCorEliminada(lerCor(info[1]));
-		case "SOCOR" -> new VitoriaSoCor(lerCor(info[2]));
+		case "SOCOR" -> new VitoriaSoCor(lerCor(info[1]));
 		case "BOLHA" -> {
 			Point p = lerPosicao(info);
 			fabrica.marcarBolhaComoAlvo(p.y, p.x);

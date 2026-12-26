@@ -186,15 +186,22 @@ public class ESTouraBolhas extends JFrame {
 		// ver as ações especiais como disparar e desistir do nivel
 		if (keyInput.estaPremida(KeyEvent.VK_SPACE))
 			disparar();
-		else if (keyInput.estaPremida(KeyEvent.VK_D))
+		else if (keyInput.estaPremida(KeyEvent.VK_R)) {
+			// R = desistir e reiniciar o nível (pedido no enunciado)
 			desistir();
+			keyInput.limpaTecla(KeyEvent.VK_R);   // para não ser lida outra vez no ciclo seguinte
+		}
 		// ver as ações de ativar uma bomba ou o míssil
 		else if (keyInput.estaPremida(KeyEvent.VK_M)) {
-			mudarParaMissil();
+			mudarParaEspecial("misseis");
 			keyInput.limpaTecla(KeyEvent.VK_M);
 		} else if (keyInput.estaPremida(KeyEvent.VK_B)) {
-			mudarParaBomba();
+			mudarParaEspecial("bombas");
 			keyInput.limpaTecla(KeyEvent.VK_B);
+		} else if (keyInput.estaPremida(KeyEvent.VK_E)) {      // ← NOVO
+			// E = Eliminador de cor (o projétil livre)
+			mudarParaEspecial("eliminadores");
+			keyInput.limpaTecla(KeyEvent.VK_E);
 		}
 	}
 
@@ -215,14 +222,14 @@ public class ESTouraBolhas extends JFrame {
 		proximoProjetil = fabrica.criaProjetilBolha(posicaoLancador);
 	}
 
-	/** muda o projétil para um míssil */
-	private void mudarParaMissil() {
-		mundo.ativarMissil();
-	}
-
-	/** muda o projétil para uma bomba */
-	private void mudarParaBomba() {
-		mundo.ativarBomba();
+	/**
+	 * Carrega no lançador um projétil especial (míssil, bomba, ...), se ainda houver.
+	 * Substitui o mudarParaMissil() e o mudarParaBomba(), que eram iguais.
+	 *
+	 * @param tipo o tipo de projétil especial (ex.: "misseis", "bombas")
+	 */
+	private void mudarParaEspecial(String tipo) {
+		mundo.ativarEspecial(tipo);
 	}
 
 	/** troca o projetil atual com o próximo */
@@ -247,8 +254,8 @@ public class ESTouraBolhas extends JFrame {
 		String nivelStr = "" + nivel;
 		String tempoStr = "" + tempoJogoString(mundo.tempoJogo());
 		String jogadasStr = "" + mundo.numJogadasFeitas();
-		String bombasStr = "" + mundo.numeroBombas();
-		String misseisStr = "" + mundo.numeroMisseis();
+		String bombasStr = "" + mundo.numeroEspeciais("bombas");
+		String misseisStr = "" + mundo.numeroEspeciais("misseis");
 
 		g.setFont(statusFont);
 		g.setColor(statusCorSombra);
