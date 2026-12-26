@@ -120,7 +120,7 @@ public class FabricaBolhasProjeteis {
 			imgs[i].addComponente(sorteImg);
 		}
 		// TODO criar a bolha sorteio
-		return null;
+		return new BolhaSorteio(c, imgs);
 	}
 
 	/**
@@ -140,7 +140,7 @@ public class FabricaBolhasProjeteis {
 				imgs[i].addComponente(new ComponenteSimples(escudosImg[k]));
 		}
 		// TODO criar a bolha fechada
-		return null;
+		return new BolhaFechada(b, nivelFecho, imgs);
 	}
 
 	/**
@@ -155,7 +155,7 @@ public class FabricaBolhasProjeteis {
 		imgC.addComponente(b.getImagem());
 		imgC.addComponente(img);
 		// TODO criar a bolha bomba
-		return null;
+		return new BolhaBomba(b, imgC);
 	}
 
 	/**
@@ -252,7 +252,7 @@ public class FabricaBolhasProjeteis {
 		return switch (tipo) {
 		case "misseis" -> criaProjetilMissil(pos);
 		case "bombas" -> criaProjetilBomba(pos);
-		case "eliminadores" -> criaProjetilEliminador(pos);  
+		case "livres" -> criaProjetilEliminador(pos);  
 		default -> throw new IllegalArgumentException("Projétil especial desconhecido: " + tipo);
 		};
 	}

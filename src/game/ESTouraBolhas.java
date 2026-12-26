@@ -105,7 +105,7 @@ public class ESTouraBolhas extends JFrame {
 		criarImagemJogo();
 		// TODO Não é um TODO a sério, mas alerta para que se se quiser testar um nível
 		// específico, deve-se fazer setNivel( nivelEspecifico ), em vez de começar no 1
-		setNivel(1);
+		setNivel(6);
 		// no fim está tudo pronto para mandar desenhar o mundo
 		zonaJogo.repaint();
 	}
@@ -200,7 +200,7 @@ public class ESTouraBolhas extends JFrame {
 			keyInput.limpaTecla(KeyEvent.VK_B);
 		} else if (keyInput.estaPremida(KeyEvent.VK_E)) {      // ← NOVO
 			// E = Eliminador de cor (o projétil livre)
-			mudarParaEspecial("eliminadores");
+			mudarParaEspecial("livres");
 			keyInput.limpaTecla(KeyEvent.VK_E);
 		}
 	}
