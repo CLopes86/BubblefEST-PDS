@@ -21,7 +21,7 @@ import prof.jogos2D.util.Vector2D;  // vetor de direção (biblioteca do profess
  */
 
 
-public abstract class ProjetilRicochete implements Projetil {
+public abstract class ProjetilRicochete implements Projetil, Cloneable {
 	
 	private Point2D.Float posicao;
 	private Mundo mundo;
@@ -194,6 +194,21 @@ public abstract class ProjetilRicochete implements Projetil {
     
     protected Point2D.Float getPosicao() {
 		return posicao;
+	}
+    
+	/**
+	 * PROTOTYPE: cópia rasa de todos os atributos.
+	 * As filhas fazem override para copiar a sério o que não pode ser partilhado.
+	 * A posição e a direção não precisam: o disparar() dá-lhes valores novos.
+	 */
+	@Override
+	public ProjetilRicochete clone() {
+		try {
+			return (ProjetilRicochete) super.clone();   // cópia campo a campo (da Object)
+		} catch (CloneNotSupportedException e) {
+			// nunca acontece, porque a classe implementa Cloneable
+			throw new IllegalStateException("Não foi possível clonar o projétil", e);
+		}
 	}
 	
 	

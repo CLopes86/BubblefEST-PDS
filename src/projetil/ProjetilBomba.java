@@ -110,4 +110,16 @@ public class ProjetilBomba extends ProjetilRicochete {
     public boolean eValido() {
         return true;
     }
+    
+    
+	/**
+	 * PROTOTYPE: copia o projétil com uma imagem própria
+	 * (para as animações não serem partilhadas).
+	 */
+	@Override
+	public ProjetilBomba clone() {
+		ProjetilBomba copia = (ProjetilBomba) super.clone();
+		copia.imagem = imagem.clone();
+		return copia;
+	}
 }

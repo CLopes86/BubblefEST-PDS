@@ -78,7 +78,7 @@ public class ESTouraBolhas extends JFrame {
 	private EfeitoImagem msgPerdeu; // a mensagem a mostrar em caso de derrota
 
 	// variáveis transversais aos vários níveis
-	private int numNiveis = 10; // quantos níveis existem (pode vir a ser lido de um ficheiro, por isso não é
+	private int numNiveis = 11; // quantos níveis existem (pode vir a ser lido de um ficheiro, por isso não é
 								// uma constante)
 
 	// variáveis para a gestão do nível atual
@@ -105,7 +105,7 @@ public class ESTouraBolhas extends JFrame {
 		criarImagemJogo();
 		// TODO Não é um TODO a sério, mas alerta para que se se quiser testar um nível
 		// específico, deve-se fazer setNivel( nivelEspecifico ), em vez de começar no 1
-		setNivel(6);
+		setNivel(1);
 		// no fim está tudo pronto para mandar desenhar o mundo
 		zonaJogo.repaint();
 	}
@@ -131,9 +131,23 @@ public class ESTouraBolhas extends JFrame {
 		try {
 			mundo = reader.lerNivel(RAIO_BOLHA, MIN_LINHAS, MIN_LINHAS_LIVRES, file);
 		} catch (IOException e) {
-			System.out.println("erro na leitura do ficheiro " + file);
-			e.printStackTrace();
+			// o ficheiro não existe ou não se consegue ler
+			erroFatal("Não foi possível ler o ficheiro do nível: " + file);
+		} catch (NivelInvalidoException e) {
+			// o ficheiro existe, mas está mal escrito (a mensagem diz o quê)
+			erroFatal(e.getMessage());
 		}
+	}
+
+	/**
+	 * Mostra uma mensagem de erro ao jogador e termina o jogo,
+	 * porque sem um nível válido não é possível continuar.
+	 * 
+	 * @param msg a mensagem de erro
+	 */
+	private void erroFatal(String msg) {
+		JOptionPane.showMessageDialog(this, msg, "Erro no nível", JOptionPane.ERROR_MESSAGE);
+		System.exit(1);   // 1 = o programa terminou por causa de um erro
 	}
 
 	/** Começa a jogar o nível */

@@ -128,4 +128,13 @@ public class ProjetilEliminador extends ProjetilRicochete {
     public boolean eValido() {
         return true;
     }
+    
+    
+	/** PROTOTYPE: copia o projétil com uma imagem própria. */
+	@Override
+	public ProjetilEliminador clone() {
+		ProjetilEliminador copia = (ProjetilEliminador) super.clone();
+		copia.imagem = imagem.clone();
+		return copia;
+	}
 }

@@ -17,7 +17,7 @@ import prof.jogos2D.util.Vector2D;
  * Representa um projétil Missil, isto é, um projétil que se move em linha reta
  * rebentando todas as bolhas no seu caminho.
  */
-public class ProjetilMissil implements Projetil {
+public class ProjetilMissil implements Projetil, Cloneable {
 	private ComponenteVisual imagem;
 	private Point2D.Float posicao;
 	private Mundo mundo;
@@ -113,5 +113,23 @@ public class ProjetilMissil implements Projetil {
 	@Override
 	public boolean eValido() {
 		return true;
+	}
+	
+	/**
+	 * PROTOTYPE: copia o míssil, ainda por disparar.
+	 * Cópias profundas: a imagem e o conjunto de bolhas atingidas
+	 * (cada míssil tem de ter os seus).
+	 */
+	@Override
+	public ProjetilMissil clone() {
+		try {
+			ProjetilMissil copia = (ProjetilMissil) super.clone();   // cópia rasa
+			copia.imagem = imagem.clone();                // imagem própria
+			copia.atingidas = new HashSet<>();            // começa sem bolhas atingidas
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			// nunca acontece, porque a classe implementa Cloneable
+			throw new IllegalStateException("Não foi possível clonar o míssil", e);
+		}
 	}
 }

@@ -169,9 +169,11 @@ public class FabricaBolhasProjeteis {
 		ComponenteMultiplo imgC = new ComponenteMultiplo();
 		imgC.addComponente(b.getImagem());
 		imgC.addComponente(img);
-		b.setImagem(imgC);
+		
+		BolhaTriplo bt = new BolhaTriplo(b, imgC);
+		bt.addObservador(mundo);
 		// criar a bolha 3 projéteis
-		return null;
+		return bt;
 	}
 
 	/**

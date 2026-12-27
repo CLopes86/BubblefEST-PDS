@@ -61,5 +61,13 @@ public interface Projetil {
 	 * @return true, se for válido
 	 */
 	boolean eValido();
+	
+	/**
+	 * PROTOTYPE: cria uma cópia deste projétil, ainda por disparar.
+	 * Permite copiar qualquer projétil sem saber a sua classe.
+	 *
+	 * @return a cópia
+	 */
+	Projetil clone();
 
 }

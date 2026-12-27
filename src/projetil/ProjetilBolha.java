@@ -10,6 +10,7 @@ import java.util.Set;
 import bolha.Bolha;
 import mundo.Grelha;
 import mundo.Mundo;
+import bolha.BolhaNormal;
 
 /**
  * Projétil que, quando bate, coloca uma bolha na grelha e rebenta
@@ -106,4 +107,16 @@ public class ProjetilBolha extends ProjetilRicochete {   // "é filha de" Projet
     public boolean eValido() {
         return getMundo().getGrelha().coresPresentes().contains(bolha.getCor());
     }
+    
+    
+	/**
+	 * PROTOTYPE: copia o projétil com uma bolha NOVA da mesma cor
+	 * (cada projétil tem de colocar a sua própria bolha na grelha).
+	 */
+	@Override
+	public ProjetilBolha clone() {
+		ProjetilBolha copia = (ProjetilBolha) super.clone();   // a mãe copia o resto
+		copia.bolha = new BolhaNormal(bolha.getCor(), bolha.getImagem().clone());
+		return copia;
+	}
 }

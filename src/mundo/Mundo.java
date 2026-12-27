@@ -17,11 +17,12 @@ import mundo.fimjogo.FimJogoResult;
 import prof.jogos2D.efeito.Efeito;
 import prof.jogos2D.util.Vector2D;
 import projetil.Projetil;
+import bolha.ObservadorTriplo;
 
 /**
  * classe que agrupa todos os elementos que se movem no jogo
  */
-public class Mundo {
+public class Mundo implements ObservadorTriplo{
 
 	// constante com a cor de desenho da grelha
 	private static final Color COR_GRELHA = new Color(200, 100, 100);
@@ -260,7 +261,7 @@ public class Mundo {
 	 * Define quantos projéteis especiais de um dado tipo há neste nível. Substitui
 	 * o setNumeroMisseis() e o setNumeroBombas().
 	 *
-	 * @param tipo   o tipo de projétil (ex.: "bombas", "misseis", "eliminadores")
+	 * @param tipo   o tipo de projétil (ex.: "bombas", "misseis","livres")
 	 * @param numero quantos há
 	 */
 	public void setNumeroEspeciais(String tipo, int numero) {
@@ -294,6 +295,12 @@ public class Mundo {
 		lancador.setProjetil(fabrica.criarProjetilEspecial(tipo, lancador.getPosicao()));
 		return true;
 
+	}
+
+	@Override
+	public void triploAtivado() {
+		lancador.ativarTriplo();
+		
 	}
 
 }

@@ -1,0 +1,12 @@
+12,5
+C1,C1,C4,C4,R,C3,R,C6,C6,C1,C1,C4
+C5,C5,F1TC2,C2,C2,R,C5,C5,C4,C4,C6,C6
+S5,C2,C2,F2BC5,C5,C5,C2,C2,S2,C6,C1,C1
+C5,D25,C2,C2,TC5,C5,C1,C1,D25,C2,C2,C6
+ , ,C5,C5,C2, ,C2,C5,C5, , , 
+COR,5;COR,2
+DEIXABOLHA,5,0;JOGADAS,25;TEMPO,180
+Rebenta as vermelhas e as verdes, mas não rebentes a amarela do meio do teto! 25 jogadas e 3 minutos.
+livres,2
+bombas,1
+misseis,1
